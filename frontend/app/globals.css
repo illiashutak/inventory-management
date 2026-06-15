@@ -1,0 +1,128 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 240 10% 4%;
+    --foreground: 0 0% 98%;
+    --card: 240 8% 7%;
+    --card-foreground: 0 0% 98%;
+    --primary: 263 85% 65%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 5% 12%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 240 5% 10%;
+    --muted-foreground: 240 5% 55%;
+    --accent: 240 5% 14%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 75% 60%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 5% 14%;
+    --input: 240 5% 14%;
+    --ring: 263 85% 65%;
+    --radius: 0.875rem;
+    color-scheme: dark;
+  }
+
+  * { @apply border-border; }
+
+  html, body {
+    @apply h-full;
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1, "ss01" 1;
+    background-image:
+      radial-gradient(at 12% 8%,  hsl(263 85% 35% / 0.18) 0px, transparent 50%),
+      radial-gradient(at 88% 12%, hsl(199 89% 48% / 0.14) 0px, transparent 50%),
+      radial-gradient(at 60% 95%, hsl(310 85% 50% / 0.12) 0px, transparent 50%);
+    background-attachment: fixed;
+  }
+
+  ::selection { @apply bg-primary/30 text-foreground; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 8px; border: 2px solid hsl(var(--background)); }
+  ::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground) / 0.5); }
+
+  /* Native <select> dropdown options — force dark theme so options aren't white-on-white */
+  select { color-scheme: dark; }
+  option {
+    background-color: hsl(var(--card));
+    color: hsl(var(--foreground));
+  }
+  option:checked,
+  option:hover {
+    background-color: hsl(var(--accent));
+    color: hsl(var(--foreground));
+  }
+  option:disabled {
+    color: hsl(var(--muted-foreground));
+  }
+
+  /* Hide number input spin buttons */
+  input[type='number']::-webkit-outer-spin-button,
+  input[type='number']::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type='number'] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+}
+
+@layer components {
+  .glass {
+    background: linear-gradient(180deg, hsl(0 0% 100% / 0.03), hsl(0 0% 100% / 0.01));
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid hsl(0 0% 100% / 0.06);
+  }
+
+  .glass-hover {
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .glass-hover:hover {
+    border-color: hsl(0 0% 100% / 0.12);
+    background: linear-gradient(180deg, hsl(0 0% 100% / 0.05), hsl(0 0% 100% / 0.02));
+    transform: translateY(-2px);
+    box-shadow: 0 20px 50px -20px hsl(263 85% 30% / 0.35);
+  }
+
+  .gradient-text {
+    background: linear-gradient(135deg, hsl(263 85% 75%), hsl(199 89% 65%), hsl(310 85% 70%));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .grid-bg {
+    background-image:
+      linear-gradient(hsl(0 0% 100% / 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(0 0% 100% / 0.025) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
+  }
+}
+
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.animate-shimmer {
+  background: linear-gradient(90deg, transparent, hsl(0 0% 100% / 0.08), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 2.5s linear infinite;
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 0 0 hsl(142 75% 50% / 0.7); }
+  70%      { box-shadow: 0 0 0 8px hsl(142 75% 50% / 0); }
+}
+.pulse-glow { animation: pulse-glow 2s infinite; }

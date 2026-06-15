@@ -1,0 +1,133 @@
+// Prisma schema for the WMS backend (MySQL).
+// Table/column names mirror the previous Drizzle schema so existing SQL and
+// the frontend contract stay unchanged. IDs remain UUID strings.
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum TransactionType {
+  INBOUND
+  OUTBOUND
+}
+
+enum UserRole {
+  ADMIN
+  MANAGER
+  STAFF
+}
+
+enum NotificationType {
+  LOW_STOCK
+  OUT_OF_STOCK
+  RESTOCKED
+  INBOUND
+  OUTBOUND
+  PRODUCT_CREATED
+  PRODUCT_UPDATED
+  PRODUCT_DELETED
+  CATEGORY_CREATED
+  CATEGORY_DELETED
+  SYSTEM
+}
+
+enum NotificationSeverity {
+  INFO
+  WARNING
+  CRITICAL
+}
+
+model User {
+  id           String         @id @default(uuid()) @db.Char(36)
+  email        String         @unique @db.VarChar(255)
+  passwordHash String         @map("password_hash") @db.VarChar(255)
+  fullName     String?        @map("full_name") @db.VarChar(200)
+  role         UserRole       @default(STAFF)
+  createdAt    DateTime       @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt    DateTime       @default(now()) @updatedAt @map("updated_at") @db.DateTime(3)
+
+  notifications Notification[]
+
+  @@index([email], map: "users_email_idx")
+  @@map("users")
+}
+
+model Category {
+  id          String    @id @default(uuid()) @db.Char(36)
+  name        String    @unique @db.VarChar(120)
+  description String?   @db.Text
+  createdAt   DateTime  @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at") @db.DateTime(3)
+
+  products    Product[]
+
+  @@map("categories")
+}
+
+model Product {
+  id            String             @id @default(uuid()) @db.Char(36)
+  sku           String             @unique @db.VarChar(64)
+  name          String             @db.VarChar(200)
+  description   String?            @db.Text
+  categoryId    String             @map("category_id") @db.Char(36)
+  currentStock  Int                @default(0) @map("current_stock")
+  safetyStock   Int                @default(0) @map("safety_stock")
+  purchasePrice Decimal            @default(0) @map("purchase_price") @db.Decimal(12, 2)
+  retailPrice   Decimal            @default(0) @map("retail_price") @db.Decimal(12, 2)
+  createdAt     DateTime           @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt     DateTime           @default(now()) @updatedAt @map("updated_at") @db.DateTime(3)
+
+  category      Category           @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  transactions  StockTransaction[]
+  notifications Notification[]
+
+  @@index([sku], map: "products_sku_idx")
+  @@index([categoryId], map: "products_category_idx")
+  @@map("products")
+}
+
+model StockTransaction {
+  id         String          @id @default(uuid()) @db.Char(36)
+  productId  String          @map("product_id") @db.Char(36)
+  type       TransactionType
+  quantity   Int
+  unitPrice  Decimal         @default(0) @map("unit_price") @db.Decimal(12, 2)
+  reference  String?         @db.VarChar(120)
+  note       String?         @db.Text
+  occurredAt DateTime        @default(now()) @map("occurred_at") @db.DateTime(3)
+  createdAt  DateTime        @default(now()) @map("created_at") @db.DateTime(3)
+
+  product    Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId], map: "tx_product_idx")
+  @@index([occurredAt], map: "tx_occurred_idx")
+  @@index([type], map: "tx_type_idx")
+  @@map("stock_transactions")
+}
+
+model Notification {
+  id        String               @id @default(uuid()) @db.Char(36)
+  userId    String?              @map("user_id") @db.Char(36)
+  productId String?              @map("product_id") @db.Char(36)
+  type      NotificationType
+  severity  NotificationSeverity @default(INFO)
+  title     String               @db.VarChar(200)
+  message   String               @db.Text
+  isRead    Boolean              @default(false) @map("is_read")
+  readAt    DateTime?            @map("read_at") @db.DateTime(3)
+  createdAt DateTime             @default(now()) @map("created_at") @db.DateTime(3)
+
+  user      User?                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product   Product?             @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([userId], map: "notifications_user_idx")
+  @@index([isRead], map: "notifications_read_idx")
+  @@index([createdAt], map: "notifications_created_idx")
+  @@map("notifications")
+}
